@@ -41,28 +41,29 @@ public class MouseSettingsManager {
     }
 
     /**
-     * כפיית רענון של האפליקציה על ידי הורדתה מהמסך והעלאתה חזרה
-     * זה יגרום לperfrence של העכבר להיקרא מחדש מה-Global Settings 🎯
+     * יציאה ללאנצר והחזרה - זריק למסך הבית והחזרה מיידית
+     * זה מספיק כדי שהנative mouse function תקרא את ההגדרות מחדש! 🎯
      */
     private static void forceRefreshApp(String packageName) {
         try {
-            // שלב 1: הורדת האפליקציה מהחזית (מינימיזציה) 📉
-            ShellExecutor.getInstance().execute("am start -S " + packageName + " 2>/dev/null || true");
+            Log.e(TAG, "Sending app to launcher and back: " + packageName);
+
+            // שלב 1: Home button - יציאה ללאנצר 📉
+            ShellExecutor.getInstance().execute("input keyevent 3"); // KEYCODE_HOME
             
-            // או חלופה טובה יותר - kill + restart 💥
-            // זה יגרום לActivity Manager להפעיל את האפליקציה מחדש
-            // ShellExecutor.getInstance().execute("am force-stop " + packageName);
-            // Thread.sleep(500); // חכה 500ms
-            // ShellExecutor.getInstance().execute("monkey -p " + packageName + " -c android.intent.category.LAUNCHER 1");
+            // שלב 2: המתן מינימלי - רק מספיק ללאנצר לעלות 🕐
+            Thread.sleep(200);
+            
+            // שלב 3: חזור לאפליקציה עם Back button 📈
+            ShellExecutor.getInstance().execute("input keyevent 4"); // KEYCODE_BACK
+            
+            Log.e(TAG, "App refresh completed (launcher switch) for: " + packageName);
 
-            // חלופה 3 (הטובה ביותר): שלח SIGUSR1 אל התהליך 🔄
-            // זה גרם לアプlikacija להידחס מבלי להרוג אותה
-            ShellExecutor.getInstance().execute("pkill -USR1 " + packageName);
-
-            Log.e(TAG, "App refresh triggered for: " + packageName);
-
+        } catch (InterruptedException e) {
+            Log.e(TAG, "Thread interrupted: " + e.getMessage());
+            e.printStackTrace();
         } catch (Exception e) {
-            Log.e(TAG, "Error refreshing app: " + e.getMessage());
+            Log.e(TAG, "Error during app refresh: " + e.getMessage());
             e.printStackTrace();
         }
     }
